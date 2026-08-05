@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Komara Agency - Agence digitale guinéenne. Création de bots, design, développement web et gestion de réseaux sociaux.">
+  <title>Komara Agency 🇬🇳 | Assistant</title>
+  <style>
+    /* ========== Variables globales ========== */
+    :root {
+      --gold: #FFD700;
+      --gold-dark: #c9a800;
+      --surface: rgba(18, 18, 18, 0.9);
+      --bubble-bot: #242424;
+      --bubble-user: #0d3b2e;
+      --text: #f0f0f0;
+      --green: #25D366;
+      --blue: #1877F2;
+      --border-radius: 18px;
+    }
+
+    /* ========== Reset & base ========== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1c1400 50%, #0a0a0a 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ========== Conteneur principal ========== */
+    .chat-wrapper {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chat-container {
+      width: 100%;
+      height: 80vh;
+      min-height: 500px;
+      background: var(--surface);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.15), 0 20px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== Header ========== */
+    .header {
+      background: linear-gradient(135deg, var(--gold), #ffb300);
+      color: #000;
+      padding: 18px 20px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .header-logo {
+      font-size: 1.5rem;
+    }
+
+    .online-dot {
+      width: 10px;
+      height: 10px;
+      background: #00e676;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 12px;
+      right: 15px;
+      box-shadow: 0 0 8px #00e676;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.2); }
+    }
+
+    /* ========== Zone de chat ========== */
+    .chatbox {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold) transparent;
+    }
+
+    .chatbox::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chatbox::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 10px;
+    }
+
+    /* Messages */
+    .msg {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: var(--border-radius);
+      line-height: 1.5;
+      word-wrap: break-word;
+      white-space: pre-line;
+      animation: msgIn 0.4s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .msg.bot {
+      background: var(--bubble-bot);
+      color: var(--gold);
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+      border: 1px solid rgba(255, 215, 0, 0.15);
+    }
+
+    .msg.user {
+      background: var(--bubble-user);
+      color: var(--green);
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+      border: 1px solid rgba(37, 211, 102, 0.2);
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(15px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ========== Indicateur de frappe ========== */
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--bubble-bot);
+      border-radius: var(--border-radius);
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .typing span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: blink 1.4s infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ========== Zone de saisie ========== */
+    .input-area {
+      display: flex;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      border-top: 1px solid rgba(255, 215, 0, 0.2);
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 1px solid #333;
+      border-radius: 50px;
+      background: rgba(40, 40, 40, 0.8);
+      color: var(--text);
+      outline: none;
+      font-size: 16px;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    .input-area input::placeholder { color: #888; }
+
+    .input-area input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+    }
+
+    .input-area button {
+      width: 52px;
+      height: 52px;
+      margin-left: 12px;
+      background: linear-gradient(135deg, var(--gold), #ffb300);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-area button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+    }
+
+    /* ========== Barre sociale ========== */
+    .social-bar {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .social-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .whatsapp { background: var(--green); }
+    .facebook { background: var(--blue); }
+    .tiktok { background: #000; border: 1px solid #fff; }
+    .instagram { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); }
+
+    .social-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ========== Accessibilité ========== */
+    .visually-hidden {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .chat-container { height: 92vh; border-radius: 16px; }
+      .social-bar { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-wrapper">
+    <div class="chat-container">
+      <header class="header">
+        <span class="header-logo">🇬🇳</span>
+        Komara Agency
+        <span class="online-dot" title="En ligne"></span>
+      </header>
+
+      <div id="chatbox" class="chatbox" role="log" aria-live="polite" aria-label="Conversation avec l'assistant">
+        <!-- Messages injectés par JS -->
+      </div>
+
+      <form id="chat-form" class="input-area">
+        <label for="user-input" class="visually-hidden">Votre message</label>
+        <input type="text" id="user-input" placeholder="Écrivez votre message..." autocomplete="off" required>
+        <button type="submit" aria-label="Envoyer le message">➤</button>
+      </form>
+    </div>
+
+    <div class="social-bar">
+      <a href="https://wa.me/212701986219" class="social-btn whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.facebook.com/ndine.komar" class="social-btn facebook" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.tiktok.com/@ndine.komara?_r=1&_t=ZS-93WhNraF8tw" class="social-btn tiktok" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://www.instagram.com/ndine_komara?igsh=M2liczJpNHF6azM4" class="social-btn instagram" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </div>
+
+  <script>
+    // =============================================
+    // DONNÉES CENTRALISÉES (FAQ, contacts, services)
+    // =============================================
+    const FAQ_DATA = {
+      "agency_name": "Komara Agency 🇬🇳",
+      "description": "Agence digitale guinéenne, spécialisée dans la tech et l'innovation.",
+      "services": [
+        "Création de bots WhatsApp/Telegram/TikTok",
+        "Design graphique: logos, affiches", 
+        "Gestion de réseaux sociaux",
+        "Développement web"
+      ],
+      "pricing": {
+        "bots": "Basique 50€, Pro 100€, Premium 200€. Délai: 1 à 5 jours",
+        "design": "Logo 30-80€, Affiche 20-50€, Pack 150€+"
+      },
+      "contact": {
+        "whatsapp": "+212701986219",
+        "whatsapp_link": "https://wa.me/212701986219",
+        "instagram_link": "https://www.instagram.com/ndine_komara?igsh=M2liczJpNHF6azM4",
+        "tiktok_link": "https://www.tiktok.com/@ndine.komara?_r=1&_t=ZS-93WhNraF8tw",
+        "facebook_link": "https://www.facebook.com/ndine.komar"
+      },
+      "faq": [
+        { "keywords": ["bonjour", "salut"], "answer": "Bonjour! Ravi de te voir! Je suis le bot de Komara Agency 🇬🇳. Comment puis-je t'aider ?" },
+        { "keywords": ["service"], "answer": "Komara Agency 🇬🇳 propose : 1. Création de bots 2. Design graphique 3. Gestion RS 4. Développement web." },
+        { "keywords": ["prix", "tarif"], "answer": "Bots: Basique 50€, Pro 100€, Premium 200€. Design: Logo 30-80€, Affiche 20-50€. Clique WhatsApp pour un devis." },
+        { "keywords": ["contact", "whatsapp"], "answer": "Contactez-nous sur WhatsApp: +212 701 986 219 ou via nos réseaux ci-dessous 👇" },
+        { "keywords": ["qui"], "answer": "Komara Agency 🇬🇳 est une agence digitale guinéenne. On crée des bots, du design et on accompagne les entreprises dans le digital." },
+        { "keywords": ["où", "basé"], "answer": "Basés en Guinée 🇬🇳 mais on travaille avec des clients du monde entier via internet !" }
+      ]
+    };
+
+    // =============================================
+    // FONCTIONS UTILITAIRES
+    // =============================================
+
+    // Enlève les accents et passe en minuscules
+    function normalize(text) {
+      return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    // Trouve la réponse selon le message utilisateur
+    function getBotReply(userMessage) {
+      const normalizedMessage = normalize(userMessage);
+
+      // Cherche dans la FAQ
+      for (const item of FAQ_DATA.faq) {
+        const match = item.keywords.some((keyword) =>
+          normalizedMessage.includes(normalize(keyword))
+        );
+        if (match) return item.answer;
+      }
+
+      // Réponse par défaut
+      return "Désolé, je n'ai pas compris. 🤔\nEssayez des mots comme : service, prix, contact, qui, où...";
+    }
+
+    // =============================================
+    // GESTION DE LA CONVERSATION
+    // =============================================
+
+    const chatbox = document.getElementById("chatbox");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("user-input");
+
+    // Ajoute un message dans le chat
+    function addMessage(sender, text) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `msg ${sender}`;
+      msgDiv.textContent = text; // protège contre les attaques XSS
+      chatbox.appendChild(msgDiv);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    // Affiche l'indicateur de frappe
+    function showTyping() {
+      const typingDiv = document.createElement("div");
+      typingDiv.className = "typing";
+      typingDiv.id = "typing-indicator";
+      typingDiv.innerHTML = "<span></span><span></span><span></span>";
+      chatbox.appendChild(typingDiv);
+      chatbox.scrollTop = chatbox.scrollHeight;
+      return typingDiv;
+    }
+
+    // Sauvegarde la conversation dans localStorage
+    function saveToLocalStorage(userMsg, botMsg) {
+      const history = JSON.parse(localStorage.getItem("komaraChat") || "[]");
+      history.push({ user: userMsg, bot: botMsg, time: new Date().toISOString() });
+      localStorage.setItem("komaraChat", JSON.stringify(history.slice(-50)));
+    }
+
+    // Envoi d'un message
+    function sendMessage(event) {
+      event.preventDefault();
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      addMessage("user", userText);
+      input.value = "";
+      input.focus();
+
+      const typingIndicator = showTyping();
+
+      setTimeout(() => {
+        typingIndicator.remove();
+        const botReply = getBotReply(userText);
+        addMessage("bot", botReply);
+        saveToLocalStorage(userText, botReply);
+      }, 700);
+    }
+
+    // Message d'accueil
+    window.addEventListener("DOMContentLoaded", () => {
+      addMessage("bot", `Salut ! Je suis le bot de ${FAQ_DATA.agency_name} 🇬🇳\nComment puis-je vous aider ? (service, prix, contact...)`);
+      input.focus();
+    });
+
+    // Écoute du formulaire
+    form.addEventListener("submit", sendMessage);
+  </script>
+</body>
+</html>
