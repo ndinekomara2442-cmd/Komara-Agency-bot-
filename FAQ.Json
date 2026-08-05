@@ -1,0 +1,11 @@
+const FAQ_DATA = { ... };
+function getBotReply(message) {
+  const normalized = normalize(message);
+  for (const item of FAQ_DATA.faq) {
+    if (item.keywords.some(k => normalized.includes(normalize(k)))) {
+      return item.answer;
+    }
+  }
+  return defaultAnswer;
+}
+
